@@ -31,10 +31,11 @@ s3_configured() {
 aws_s3() {
     docker run --rm \
         -v "$(pwd)/logs:/logs:ro" \
+        --mount type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/ca.crt,ro \
         -e AWS_ACCESS_KEY_ID="${TENANT_ID}:${S3_KEY_ID}" \
         -e AWS_SECRET_ACCESS_KEY="${S3_SECRET}" \
         amazon/aws-cli --endpoint-url "$S3_ENDPOINT" \
-        --region "${S3_REGION:-ru-central-1}" "$@"
+        --region "${S3_REGION:-ru-central-1}" --ca-bundle /ca.crt "$@"
 }
 
 do_backup() {

@@ -52,11 +52,21 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Настройка SSH-ключа
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_HOST_PUBLIC_KEY: ${{ vars.SSH_HOST_PUBLIC_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
+          if [ -z "$SSH_HOST_PUBLIC_KEY" ]; then
+            echo '::error::Задайте переменную SSH_HOST_PUBLIC_KEY.'
+            exit 1
+          fi
+          umask 077
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+          printf '%s %s\n' "$SSH_HOST" "$SSH_HOST_PUBLIC_KEY" \
+            >> ~/.ssh/known_hosts
 
       # Файлы сервера из репозитория (кроме .env и prompts/ — они
       # секретные и обновляются на сервере только вручную)
